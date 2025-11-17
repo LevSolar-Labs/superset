@@ -23,6 +23,13 @@
 import logging
 import os
 
+from sqlalchemy.dialects import registry
+
+if "clickhouse" not in registry.impls:
+    registry.register("clickhouse", "clickhouse_sqlalchemy.drivers.http", "ClickHouseDialect_http")
+    registry.register("clickhouse+native", "clickhouse_sqlalchemy.drivers.native", "ClickHouseDialect_native")
+
+
 from celery.schedules import crontab
 from flask_caching.backends.filesystemcache import FileSystemCache
 
@@ -117,3 +124,6 @@ try:
     )
 except ImportError:
     logger.info("Using default Docker config...")
+
+import logging
+logging.getLogger().info(f"Registered dialects: {registry.impls.keys()}")

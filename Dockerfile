@@ -41,18 +41,20 @@ RUN --mount=type=bind,target=/frontend-mem-nag.sh,src=./docker/frontend-mem-nag.
     /frontend-mem-nag.sh
 
 WORKDIR /app/superset-frontend
-RUN --mount=type=bind,target=./package.json,src=./superset-frontend/package.json \
-    --mount=type=bind,target=./package-lock.json,src=./superset-frontend/package-lock.json \
-    npm ci
-
+#RUN --mount=type=bind,target=./package.json,src=./superset-frontend/package.json \
+#    --mount=type=bind,target=./package-lock.json,src=./superset-frontend/package-lock.json \
+#    npm ci
+COPY superset-frontend/dist /app/superset/static/assets
 # Runs the webpack build process
 COPY superset-frontend /app/superset-frontend
-RUN npm run ${BUILD_CMD}
+#RUN npm run ${BUILD_CMD}
 
 # This copies the .po files needed for translation
 RUN mkdir -p /app/superset/translations
 COPY superset/translations /app/superset/translations
 # Compiles .json files from the .po files, then deletes the .po files
+RUN npm install -g po2json
+RUN npm install -g prettier
 RUN npm run build-translation
 RUN rm /app/superset/translations/*/LC_MESSAGES/*.po
 RUN rm /app/superset/translations/messages.pot
